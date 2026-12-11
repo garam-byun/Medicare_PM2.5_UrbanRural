@@ -83,13 +83,6 @@ pm25 <- map_df(years, ~ {
     rename(pm25_ensemble = pm25)
 })
 
-# Ozone
-ozone <- map_df(years, ~ {
-  file_path <- file.path("/n/dominici_nsaph_l3/Lab/exposure/ozone/O3_v2/annual/", paste0(.x, ".rds"))
-  readRDS(file_path) %>% select(-STATE) %>%
-    mutate(year = .x) # Add the year column
-})
-
 # Temperature
 temp <- read.csv("/n/dominici_nsaph_l3/Lab/projects/analytic/temperature_seasonal_zipcode/temperature_seasonal_zipcode_combined.csv") %>%
   mutate(ZIP=sprintf("%05d", ZIP))
@@ -116,7 +109,6 @@ covar <- read.csv("/n/dominici_nsaph_l3/Lab/projects/analytic/merged_covariates_
 
 # Merge
 exposure <- pm25 %>%
-  left_join(ozone, by = c("ZIP","year")) %>%
   left_join(temp, by = c("ZIP","year")) %>%
   left_join(covar, by = c("ZIP","year")) %>%
   left_join(pmcom, by = c("ZIP","year"))
